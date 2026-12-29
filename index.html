@@ -218,22 +218,8 @@ footer a{color:var(--muted)}
     <p class="lead">Para atrair novos clientes para a sua retífica pelo Google, existem <b>dois investimentos diferentes</b>:</p>
     <div class="box"><h3>1. Investimento em anúncios</h3><p>É o valor pago direto ao Google Ads para a sua empresa aparecer nas pesquisas de quem procura retífica. O recomendado para começar gira em torno de <b class="verba"></b> por mês.</p></div>
     <div class="box"><h3>2. Gestão de tráfego</h3><p>É o valor pago à MD Soluções Digitais pelo planejamento, criação, acompanhamento e otimização das campanhas.</p></div>
-    <button class="btn pri mt" data-go="agendamento" data-ok="1">Entendi, quero seguir com o agendamento &rarr;</button>
+    <button class="btn pri mt" data-go="final" data-ok="1">Entendi, quero seguir &rarr;</button>
     <button class="btn ghost" style="margin-top:12px" data-go="agradecimento" data-ok="0">Entendi, mas agora não é o meu momento</button>
-  </section>
-
-  <!-- AGENDAMENTO -->
-  <section class="step" data-step="agendamento">
-    <span class="qn">98% preenchido</span>
-    <h2>Estamos quase lá! Escolha o melhor horário para conversar com a nossa equipe.</h2>
-    <p class="hint">Conversa de 30 minutos por vídeo (Google Meet), sem compromisso.</p>
-    <div id="dias" class="dias"><p class="small">Carregando horários…</p></div>
-    <div id="horas" class="horas"></div>
-    <div class="field" id="emailBox" style="display:none"><input class="inp" id="email" type="email" autocomplete="email" placeholder="Seu e-mail para receber o convite (opcional)"></div>
-    <button class="btn pri mt" id="confirmar" disabled>Confirmar agendamento</button>
-    <p class="small" id="agErr" style="color:var(--vinho)"></p>
-    <div class="ou">ou, se preferir</div>
-    <a class="btn wa" id="waBtn" target="_blank" rel="noopener">Falar agora no WhatsApp</a>
   </section>
 
   <section class="step center" data-step="agradecimento">
@@ -244,11 +230,9 @@ footer a{color:var(--muted)}
 
   <section class="step center" data-step="final">
     <div class="done"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <h2 id="finTit">Cadastro concluído!</h2>
-    <div class="box" id="finBox" style="display:none;text-align:left"><h3>Data e horário da sua reunião</h3><p id="finQuando"></p></div>
-    <p class="lead">Suas informações foram recebidas. A nossa equipe vai analisar o perfil da sua retífica e mostrar na reunião como podemos trazer mais clientes pelo Google.</p>
-    <a class="btn navy mt" id="gcal" target="_blank" rel="noopener" style="display:none">Adicionar ao meu Google Calendar</a>
-    <a class="btn wa mt" id="waBtn2" target="_blank" rel="noopener">Falar com a gente no WhatsApp</a>
+    <h2>Cadastro concluído!</h2>
+    <p class="lead">Recebemos as suas informações. Acabei de te chamar no WhatsApp: é só responder por lá que a gente marca uma conversa rápida para eu entender o seu momento.</p>
+    <a class="btn wa mt" id="waBtn2" target="_blank" rel="noopener">Falar agora no WhatsApp</a>
   </section>
 
   <div class="nav" id="nav" style="display:none">
@@ -262,12 +246,13 @@ footer a{color:var(--muted)}
 (function(){
   const C = window.CFG;
   const Q = ["q1","q2","q3","q4","q5","q6","q7","q8"];
-  const PROG = {welcome:0,q1:10,q2:20,q3:30,q4:40,q5:50,q6:60,explica:65,q7:72,q8:84,orientacao:90,agendamento:98,agradecimento:100,final:100};
+  const PROG = {welcome:0,q1:10,q2:20,q3:30,q4:40,q5:50,q6:60,explica:65,q7:72,q8:84,orientacao:90,agradecimento:100,final:100};
   const $ = s => document.querySelector(s);
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2));
 
   // origem do clique: UTMs e click IDs
   const P = new URLSearchParams(location.search);
+  const PV = P.get("ver") === "md";
   const origem = {};
   ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid"].forEach(k => { if (P.get(k)) origem[k] = P.get(k); });
   try { const prev = JSON.parse(localStorage.getItem("md_origem") || "{}"); for (const k in prev) if (!origem[k]) origem[k] = prev[k]; localStorage.setItem("md_origem", JSON.stringify(origem)); } catch(e) {}
@@ -276,7 +261,7 @@ footer a{color:var(--muted)}
               pagina: location.href.split("?")[0], dispositivo: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "celular" : "computador" };
 
   // pixel
-  if (C.PIXEL_ID) {
+  if (C.PIXEL_ID && !PV) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', C.PIXEL_ID); fbq('track', 'PageView');
   }
@@ -293,10 +278,12 @@ footer a{color:var(--muted)}
       respostas: { "Tipo de retífica": D.tipos.join(", "), "Faturamento mensal": D.faturamento, "Conhece gestão de tráfego": D.conhece, "Investimento em anúncios": D.investimento, "Pacote de gestão (R$ 850 a 1.500)": D.pacote, "Dispositivo": D.dispositivo } };
   }
   function salvar(){
+    if (PV) return;
     fetch(C.API + "/api/p/lead", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload()), keepalive:true }).catch(()=>{});
   }
 
   let cur = "welcome"; const HIST = [];
+  let validar;
   let show = function(step, voltando){
     if (!voltando && step !== cur) HIST.push(cur);
     cur = step;
@@ -308,7 +295,7 @@ footer a{color:var(--muted)}
     const f = document.querySelector('.step.on input'); if (f) setTimeout(() => f.focus({preventScroll:true}), 250);
   }
 
-  function validar(){
+  validar = function(){
     const ok = {
       q1: D.nome.trim().split(/\s+/).filter(Boolean).length >= 2,
       q2: D.whatsapp.replace(/\D/g,"").length >= 10,
@@ -330,7 +317,7 @@ footer a{color:var(--muted)}
     endform();
     if (sel("pacote") === "-1") { D.qualificacao = "recusou valor da gestão"; D.status = "encerrou"; salvar(); show("agradecimento"); return; }
     const q = sel("investimento");
-    if (q === "1") { D.qualificacao = "qualificado"; D.status = "foi para agendamento"; track("Lead", {content_name:"retifica"}); salvar(); show("agendamento"); }
+    if (q === "1") { D.qualificacao = "qualificado"; D.status = "qualificado, foi para o WhatsApp"; track("Lead", {content_name:"retifica"}); salvar(); show("final"); }
     else if (q === "0") { D.qualificacao = "sem orçamento definido"; D.status = "viu alinhamento"; salvar(); show("orientacao"); }
     else { D.qualificacao = "sem intenção"; D.status = "encerrou"; salvar(); show("agradecimento"); }
   }
@@ -355,7 +342,7 @@ footer a{color:var(--muted)}
   });
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
     const go = b.dataset.go;
-    if (cur === "orientacao") { D.status = b.dataset.ok === "1" ? "aceitou alinhamento, foi para agendamento" : "recusou após alinhamento"; salvar(); if (b.dataset.ok === "1") track("Lead", {content_name:"retifica"}); }
+    if (cur === "orientacao") { D.status = b.dataset.ok === "1" ? "aceitou alinhamento" : "recusou após alinhamento"; salvar(); if (b.dataset.ok === "1") track("Lead", {content_name:"retifica"}); }
     if (go === "q1") track("ViewContent");
     show(go);
   }));
@@ -365,51 +352,29 @@ footer a{color:var(--muted)}
 
   // agendamento e WhatsApp
   document.querySelectorAll(".verba").forEach(x => x.textContent = C.VERBA_MINIMA);
-  // agenda própria (horários livres vêm do MD High Level, já sem o que está ocupado no Google Calendar)
-  const SEM = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"], MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-  let HOR = null, slot = null;
-  async function carregarAgenda(){
-    try { HOR = await (await fetch(C.API + "/api/p/horarios?funil=" + C.FUNIL)).json(); } catch(e) { HOR = {dias:[]}; }
-    const box = $("#dias");
-    if (!HOR.dias || !HOR.dias.length) { box.innerHTML = '<p class="small">Sem horários livres agora. Fale com a gente pelo WhatsApp abaixo.</p>'; $("#horas").innerHTML = ""; return; }
-    box.innerHTML = HOR.dias.map((d,i) => `<button class="dia" data-i="${i}"><small>${SEM[d.dow]}</small><b>${d.data.slice(8)}</b><small>${MES[+d.data.slice(5,7)-1]}</small></button>`).join("");
-    box.querySelectorAll(".dia").forEach(b => b.onclick = () => escolherDia(+b.dataset.i));
-    escolherDia(0);
-  }
-  function escolherDia(i){
-    document.querySelectorAll(".dia").forEach((b,k) => b.classList.toggle("sel", k === i));
-    slot = null; $("#confirmar").disabled = true;
-    const h = $("#horas");
-    h.innerHTML = HOR.dias[i].slots.map(s => `<button class="hora" data-ts="${s.ts}">${s.hora}</button>`).join("");
-    h.querySelectorAll(".hora").forEach(b => b.onclick = () => { h.querySelectorAll(".hora").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); slot = +b.dataset.ts; $("#confirmar").disabled = false; $("#emailBox").style.display = "block"; });
-  }
-  $("#confirmar").addEventListener("click", async () => {
-    if (!slot) return;
-    const btn = $("#confirmar"); btn.disabled = true; btn.textContent = "Confirmando…"; $("#agErr").textContent = "";
-    D.email = $("#email").value.trim();
-    try {
-      await fetch(C.API + "/api/p/lead", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload()) });
-      const r = await fetch(C.API + "/api/p/agendar", { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ lead_id: D.id, ts: slot }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.erro || "Não foi possível agendar.");
-      track("Schedule");
-      const quando = new Date(j.inicio*1000).toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo", weekday:"long", day:"2-digit", month:"long", hour:"2-digit", minute:"2-digit"});
-      $("#finTit").textContent = "Agendamento confirmado!"; $("#finBox").style.display = "block"; $("#finQuando").textContent = quando + (j.meet ? " · link da reunião: " : "");
-      if (j.meet) { const a = document.createElement("a"); a.href = j.meet; a.textContent = j.meet; a.target = "_blank"; $("#finQuando").appendChild(a); }
-      const f = t => new Date(t*1000).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
-      const g = $("#gcal"); g.style.display = "flex";
-      g.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Reunião com a MD Soluções Digitais") + "&dates=" + f(j.inicio) + "/" + f(j.fim) + "&details=" + encodeURIComponent(j.meet ? "Link: " + j.meet : "Retífica: mais clientes pelo Google");
-      show("final");
-    } catch(e) {
-      $("#agErr").textContent = e.message; btn.disabled = false; btn.textContent = "Confirmar agendamento"; carregarAgenda();
-    }
-  });
-  const _show = show; show = function(step, v){ _show(step, v); if (step === "agendamento" && !HOR) carregarAgenda(); };
   function waLink(){
     const t = `Olá! Acabei de preencher o formulário da retífica.\nNome: ${D.nome}\nEmpresa: ${D.instagram}\nCidade: ${D.cidade}\nTipo: ${D.tipos.join(", ")}\nFaturamento: ${D.faturamento}\nInvestimento em anúncios: ${D.investimento}`;
     return `https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(t)}`;
   }
-  ["#waBtn","#waBtn2"].forEach(s => $(s).addEventListener("click", e => { e.currentTarget.href = waLink(); if (D.status.indexOf("whatsapp") < 0 && (D.nome || D.whatsapp)) { D.status += " + chamou no whatsapp"; salvar(); track("Contact"); } }));
+  ["#waBtn2"].forEach(s => $(s).addEventListener("click", e => { e.currentTarget.href = waLink(); if (D.status.indexOf("whatsapp") < 0 && (D.nome || D.whatsapp)) { D.status += " + chamou no whatsapp"; salvar(); track("Contact"); } }));
+
+  // MODO VISUALIZADOR (?ver=md): navega por todas as telas sem gravar nada no CRM nem no pixel
+  if (PV) {
+    const css = document.createElement("style");
+    css.textContent = "#pvbar{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#111827;color:#fff;font:600 12px Manrope,system-ui,sans-serif;padding:8px 10px;box-shadow:0 -6px 20px rgba(0,0,0,.35)}#pvbar .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#fbbf24;letter-spacing:.04em}#pvbar .l{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#pvbar button{flex:none;border:1px solid #374151;background:#1f2937;color:#e5e7eb;border-radius:8px;padding:7px 10px;font:600 12px inherit;cursor:pointer}#pvbar button.on{background:#fbbf24;color:#111827;border-color:#fbbf24}body{padding-bottom:96px}";
+    document.head.appendChild(css);
+    const bar = document.createElement("div"); bar.id = "pvbar";
+    const passos = [...document.querySelectorAll(".step")].map(s => s.dataset.step);
+    const nomes = {welcome:"Abertura", explica:"Explicação", orientacao:"Alinhamento", agradecimento:"Recusou", final:"Final"};
+    bar.innerHTML = '<div class="t"><span>MODO VISUALIZADOR · nada é salvo</span><span id="pvnome"></span></div><div class="l">' +
+      passos.map(p => `<button data-pv="${p}">${nomes[p] || p.replace("q","P")}</button>`).join("") + "</div>";
+    document.body.appendChild(bar);
+    bar.addEventListener("click", e => { const b = e.target.closest("[data-pv]"); if (b) show(b.dataset.pv); });
+    const _pv = show; show = function(step, v){ _pv(step, v); bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.pv === step)); $("#pvnome").textContent = step; const bt = bar.querySelector('[data-pv="' + step + '"]'); if (bt) bt.scrollIntoView({inline:"center", block:"nearest"}); };
+    // libera o "Avançar" mesmo com a tela vazia
+    const _val = validar; validar = function(){ _val(); $("#next").disabled = false; return true; };
+    show("welcome");
+  }
 })();
 </script>
 </body>
